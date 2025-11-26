@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NG — Atmosphere Store | Premium Gear</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Poppins:wght@500;600;800&display=swap" rel="stylesheet">
+  <style>
+    /* --- НАСТРОЙКИ ПЕРЕМЕННЫХ (CSS Variables) --- */
+    :root {
+        /* Базовые переменные (ДЕНЬ) */
+        --text-color: #1a1a1a;
+        --text-muted: rgba(0,0,0,0.6);
+        --card-bg: rgba(255, 255, 255, 0.75);
+        --modal-bg: #ffffff;
+        --footer-bg: rgba(255, 255, 255, 0.9);
+        --card-border: rgba(255, 255, 255, 0.4);
+        --accent-color: #7c4dff;
+        --accent-hover: #651fff;
+        
+        /* Градиент поверх картинки */
+        --bg-overlay: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(0,0,0,0.2));
+        --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        
+        /* Дефолтная картинка */
+        --bg-image-url: url('https://images.unsplash.com/photo-1621889891244-09c6461a8605?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80');
+    }
+
+    /* --- РЕЖИМ НОЧИ --- */
+    body.is-night {
+        --text-color: #ffffff;
+        --text-muted: rgba(255,255,255,0.6);
+        --card-bg: rgba(20, 25, 40, 0.65);
+        --modal-bg: #1a1f2e;
+        --footer-bg: rgba(10, 15, 30, 0.9);
+        --card-border: rgba(255, 255, 255, 0.1);
+        --accent-color: #9e82ff;
+        --accent-hover: #b39ddb;
+        --bg-overlay: linear-gradient(to bottom, rgba(0, 10, 30, 0.5), rgba(0, 5, 20, 0.8));
+        --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+    }
+
+    /* --- ФОНЫ --- */
+    body.theme-default:not(.is-night) { --bg-image-url: url('https://images.unsplash.com/photo-1621889891244-09c6461a8605?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80'); }
+    body.theme-default.is-night { --bg-image-url: url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80'); }
+    
+    body.theme-mountain:not(.is-night) { --bg-image-url: url('https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80'); }
+    body.theme-mountain.is-night { --bg-image-url: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80'); }
+
+    body.theme-beach:not(.is-night) { --bg-image-url: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80'); }
+    body.theme-beach.is-night { --bg-image-url: url('https://images.unsplash.com/photo-1534447677768-be436bb09401?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80'); }
+
+    body.theme-forest:not(.is-night) { --bg-image-url: url('https://images.unsplash.com/photo-1448375240586-dfd8d395ea6c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80'); }
+    body.theme-forest.is-night { --bg-image-url: url('https://images.unsplash.com/photo-1516939884455-1445c8652f83?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80'); }
+
+
+    /* --- ОСНОВНЫЕ СТИЛИ --- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Inter', sans-serif;
+        color: var(--text-color);
+        background-image: var(--bg-overlay), var(--bg-image-url); 
+        background-size: cover; background-position: center; background-attachment: fixed;
+        min-height: 100vh;
+        transition: background-image 0.6s ease-in-out, color 0.6s ease;
+        display: flex; flex-direction: column;
+    }
+
+    a { text-decoration: none; color: inherit; transition: 0.3s; cursor: pointer; }
+    a:hover { color: var(--accent-color); }
+
+    /* UI Компоненты */
+    .glass-panel {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--card-border);
+        box-shadow: var(--shadow); border-radius: 16px;
+    }
+
+    .btn-primary {
+        background: var(--accent-color); color: white; border: none;
+        padding: 12px 24px; border-radius: 12px; font-weight: 700; cursor: pointer;
+        transition: 0.3s; width: 100%; display: inline-block; text-align: center;
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(124, 77, 255, 0.4); }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+    /* --- HEADER --- */
+    header { padding: 15px 0; position: sticky; top: 10px; z-index: 50; margin: 10px 20px; }
+    .header-content { display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
+    .brand { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 26px; color: var(--accent-color); letter-spacing: -1px; }
+    
+    .nav-links { display: flex; gap: 30px; font-weight: 600; font-size: 15px; }
+    .nav-links a { position: relative; }
+    .nav-links a::after {
+        content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px;
+        background: var(--accent-color); transition: 0.3s;
+    }
+    .nav-links a:hover::after { width: 100%; }
+
+    .cart-btn-wrap { position: relative; cursor: pointer; background: rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 20px; border: 1px solid var(--card-border); transition: 0.3s; }
+    .cart-btn-wrap:hover { background: var(--accent-color); color: white; border-color: var(--accent-color); }
+    .cart-btn-wrap span { font-weight: 600; margin-left: 8px; font-size: 14px; }
+    .cart-badge {
+        position: absolute; top: -5px; right: -5px;
+        background: #ff4757; color: white; font-size: 10px; font-weight: 800;
+        width: 18px; height: 18px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; transition: 0.3s;
+    }
+    .cart-badge.show { opacity: 1; }
+
+    /* --- HERO --- */
+    .hero { text-align: center; padding: 80px 20px 60px; margin-bottom: 40px; }
+    .hero h1 { font-family: 'Poppins', sans-serif; font-size: 3.5rem; font-weight: 800; margin-bottom: 20px; line-height: 1.1; text-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .hero p { font-size: 1.2rem; max-width: 600px; margin: 0 auto 30px; opacity: 0.9; }
+    .hero-btn { width: auto; padding: 15px 40px; font-size: 1.1rem; }
+
+    /* --- CONTROLS --- */
+    .controls-wrapper { margin-bottom: 50px; }
+    .controls-container { max-width: 900px; margin: 0 auto; padding: 25px; display: flex; flex-direction: column; gap: 20px;}
+    .control-label { font-weight: 700; display: block; margin-bottom: 10px; font-size: 0.85rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px;}
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .theme-btn {
+        padding: 10px 20px; border: 2px solid var(--card-border); background: rgba(255,255,255,0.05);
+        color: var(--text-color); border-radius: 50px; font-weight: 600; cursor: pointer; transition: 0.3s;
+    }
+    .theme-btn:hover { background: var(--accent-color); color: white; border-color: var(--accent-color); }
+    .theme-btn.active-location { background: var(--accent-color); color: white; border-color: var(--accent-color); box-shadow: 0 4px 12px rgba(124, 77, 255, 0.3); }
+    .theme-btn.active-time { background: var(--text-color); color: var(--card-bg); border-color: transparent; }
+
+    /* --- CATALOG --- */
+    .catalog-title { text-align: center; font-family: 'Poppins', sans-serif; font-size: 2rem; margin-bottom: 40px; font-weight: 800;}
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px; margin-bottom: 80px;}
+    
+    .card { padding: 15px; transition: 0.4s; cursor: pointer; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,0,0,0.2); }
+    .card img { width: 100%; height: 280px; object-fit: cover; border-radius: 12px; margin-bottom: 15px; transition: 0.5s; }
+    .card:hover img { transform: scale(1.03); }
+    .card-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-title { font-weight: 700; margin-bottom: 8px; font-size: 1.1rem; }
+    .card-price { font-weight: 800; color: var(--accent-color); font-size: 1.2rem; }
+    .card-overlay {
+        position: absolute; top:0; left:0; width:100%; height:100%;
+        background: rgba(0,0,0,0.2); opacity: 0; transition: 0.3s;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; color: white; font-size: 1.2rem;
+        backdrop-filter: blur(4px); z-index: 2;
+    }
+    .card:hover .card-overlay { opacity: 1; }
+
+    /* --- FEATURES & INFO --- */
+    .features-section { padding: 80px 0; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+    .feature-item { padding: 30px; text-align: center; }
+    .f-icon { font-size: 40px; margin-bottom: 20px; display: inline-block; }
+    .f-title { font-weight: 800; margin-bottom: 10px; font-size: 1.2rem; }
+    .f-desc { opacity: 0.8; line-height: 1.6; }
+
+    .info-block { display: flex; flex-wrap: wrap; gap: 40px; margin-bottom: 80px; align-items: center; }
+    .info-text { flex: 1; min-width: 300px; padding: 40px; }
+    .info-form { flex: 1; min-width: 300px; padding: 40px; display: flex; flex-direction: column; gap: 15px; }
+    .sub-input { padding: 15px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(255,255,255,0.2); color: inherit; outline: none; }
+    .sub-input::placeholder { color: var(--text-muted); }
+
+    /* --- FOOTER --- */
+    footer {
+        background: var(--footer-bg);
+        margin-top: auto; padding: 60px 0 20px;
+        backdrop-filter: blur(20px);
+        border-top: 1px solid var(--card-border);
+    }
+    .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 40px; }
+    .footer-col h4 { font-weight: 800; margin-bottom: 20px; color: var(--accent-color); }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 10px; }
+    .footer-col a { opacity: 0.7; font-size: 0.95rem; display: block; }
+    .footer-col a:hover { opacity: 1; color: var(--accent-color); transform: translateX(5px); }
+    .copyright { text-align: center; opacity: 0.5; font-size: 0.9rem; padding-top: 20px; border-top: 1px solid rgba(0,0,0,0.1); }
+
+    /* --- MODALS --- */
+    .modal-backdrop {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6); z-index: 900;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(8px);
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: all; }
+    
+    .product-modal, .info-modal-content {
+        background: var(--modal-bg); width: 90%; max-width: 900px;
+        border-radius: 20px; overflow: hidden; display: flex;
+        box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+        transform: scale(0.95); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    /* Info Modal specific styles */
+    .info-modal-content { max-width: 600px; flex-direction: column; padding: 40px; position: relative; }
+    .info-modal-content h2 { margin-bottom: 20px; font-family: 'Poppins', sans-serif; color: var(--accent-color); }
+    .info-modal-content p, .info-modal-content li { line-height: 1.6; margin-bottom: 10px; opacity: 0.9; }
+
+    .modal-backdrop.open .product-modal, 
+    .modal-backdrop.open .info-modal-content { transform: scale(1); }
+    
+    .pm-img { width: 50%; height: 550px; object-fit: cover; }
+    .pm-info { padding: 50px; width: 50%; display: flex; flex-direction: column; justify-content: center; position: relative;}
+    .pm-close {
+        position: absolute; top: 20px; right: 20px;
+        background: transparent; border: none; font-size: 28px; cursor: pointer; color: var(--text-color); transition: 0.3s; z-index: 10;
+    }
+    .pm-close:hover { transform: rotate(90deg); color: var(--accent-color); }
+    .pm-title { font-size: 32px; font-weight: 800; margin-bottom: 15px; font-family: 'Poppins', sans-serif; line-height: 1.2;}
+    .pm-price { font-size: 28px; color: var(--accent-color); font-weight: 700; margin-bottom: 25px; }
+    .pm-desc { line-height: 1.7; opacity: 0.8; margin-bottom: 40px; font-size: 1.05rem; }
+
+    /* --- CART SIDEBAR --- */
+    .cart-sidebar {
+        position: fixed; top: 0; right: -450px;
+        width: 400px; height: 100%;
+        background: var(--modal-bg);
+        z-index: 1000;
+        box-shadow: -10px 0 40px rgba(0,0,0,0.3);
+        transition: 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+        display: flex; flex-direction: column;
+        color: var(--text-color);
+    }
+    .cart-sidebar.open { right: 0; }
+    
+    .cart-header { padding: 25px; border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center; }
+    .cart-body { flex: 1; overflow-y: auto; padding: 25px; }
+    .cart-footer { padding: 30px; border-top: 1px solid var(--card-border); background: rgba(0,0,0,0.03); }
+    
+    .cart-item { display: flex; gap: 15px; margin-bottom: 25px; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+    .cart-item img { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; }
+    .cart-item-info { flex: 1; display: flex; flex-direction: column; justify-content: center;}
+    .cart-item-title { font-weight: 700; font-size: 15px; margin-bottom: 5px; }
+    .cart-item-price { opacity: 0.7; font-size: 14px; }
+    .cart-remove { color: #ff4757; font-size: 12px; cursor: pointer; margin-top: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;}
+    
+    .overlay-cart {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.5); z-index: 999;
+        opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(3px);
+    }
+    .overlay-cart.open { opacity: 1; pointer-events: all; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .product-modal { flex-direction: column; width: 95%; max-height: 90vh; overflow-y: auto; }
+        .pm-img { width: 100%; height: 250px; }
+        .pm-info { width: 100%; padding: 25px; }
+        .cart-sidebar { width: 100%; right: -100%; }
+        .header-content { flex-direction: column; gap: 15px; }
+        .nav-links { display: none; }
+        .hero h1 { font-size: 2.2rem; }
+        .info-block { flex-direction: column; }
+    }
+  </style>
+</head>
+<body class="theme-default">
+
+  <header class="glass-panel">
+    <div class="header-content">
+        <a href="#" class="brand">NG STORE</a>
+        <nav class="nav-links">
+            <a href="#" onclick="filterProducts('all')">Главная</a>
+            <a href="#collection" onclick="filterProducts('all')">Коллекция</a>
+            <a href="#about">О нас</a>
+            <a href="#footer">Контакты</a>
+        </nav>
+        <div class="cart-btn-wrap" onclick="toggleCart()">
+            🛒 <span>Корзина</span>
+            <div id="cart-badge" class="cart-badge">0</div>
+        </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero glass-panel" style="margin: 20px; background: rgba(var(--card-bg), 0.5); border: none;">
+        <h1>Почувствуй Стихию</h1>
+        <p>Уникальная коллекция одежды и аксессуаров, созданная для тех, кто не боится менять обстановку. От горных вершин до ночных мегаполисов.</p>
+        <button class="btn-primary hero-btn" onclick="document.getElementById('collection').scrollIntoView({behavior: 'smooth'})">Смотреть каталог</button>
+    </section>
+
+    <div class="controls-wrapper">
+        <div class="controls-container glass-panel">
+          <div style="text-align:center; margin-bottom:15px; font-weight:800; font-size:1.2rem;">Настрой атмосферу сайта</div>
+          <div class="control-group">
+            <span class="control-label text-center" style="text-align:center">Локация</span>
+            <div class="btn-row" id="location-buttons">
+              <button class="theme-btn active-location" onclick="setLocation('theme-default', this)">⚪ Сброс</button>
+              <button class="theme-btn" onclick="setLocation('theme-mountain', this)">🏔️ Горы</button>
+              <button class="theme-btn" onclick="setLocation('theme-beach', this)">🏖️ Пляж</button>
+              <button class="theme-btn" onclick="setLocation('theme-forest', this)">🌲 Лес</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="control-label text-center" style="text-align:center">Время суток</span>
+            <div class="btn-row" id="time-buttons">
+              <button class="theme-btn active-time" onclick="setTime('day', this)">☀️ День</button>
+              <button class="theme-btn" onclick="setTime('night', this)">🌙 Ночь</button>
+            </div>
+          </div>
+        </div>
+    </div>
+
+    <div class="container">
+      
+      <div id="collection">
+          <div class="catalog-title" id="catalog-title">Все товары</div>
+          <div class="grid" id="product-grid">
+            </div>
+      </div>
+
+      <section class="features-section">
+          <div class="glass-panel" style="padding: 40px;">
+            <div class="features-grid">
+                <div class="feature-item">
+                    <span class="f-icon">🚀</span>
+                    <div class="f-title">Быстрая доставка</div>
+                    <p class="f-desc">Мы доставляем товары по всему миру в кратчайшие сроки, чтобы вы могли наслаждаться покупками сразу.</p>
+                </div>
+                <div class="feature-item">
+                    <span class="f-icon">💎</span>
+                    <div class="f-title">Премиум качество</div>
+                    <p class="f-desc">Используем только лучшие материалы: мембранные ткани, натуральную кожу и передовую синтетику.</p>
+                </div>
+                <div class="feature-item">
+                    <span class="f-icon">🛡️</span>
+                    <div class="f-title">Гарантия возврата</div>
+                    <p class="f-desc">Если товар вам не подойдет, мы вернем деньги в течение 30 дней без лишних вопросов.</p>
+                </div>
+            </div>
+          </div>
+      </section>
+
+      <section id="about" class="info-block">
+          <div class="info-text glass-panel">
+              <h2 style="font-weight:800; margin-bottom:20px; font-family:'Poppins', sans-serif;">NG Store — Больше, чем магазин</h2>
+              <p style="margin-bottom:15px; line-height:1.6;">Мы создали NG Store с простой идеей: одежда должна вдохновлять на приключения. Неважно, идете ли вы в офис через бетонные джунгли или покоряете настоящий лес — вы должны чувствовать себя уверенно.</p>
+              <p style="line-height:1.6;">Каждая вещь в нашем каталоге проходит строгий отбор. Мы тестируем экипировку в разных погодных условиях, чтобы убедиться в её надежности. Выбирая нас, вы выбираете комфорт и стиль без компромиссов.</p>
+          </div>
+          <div class="info-form glass-panel">
+              <h3 style="font-weight:800; margin-bottom:10px;">Будь в курсе</h3>
+              <p style="opacity:0.8; font-size:0.9rem;">Подпишись на рассылку и получи скидку 10% на первый заказ.</p>
+              <input type="email" placeholder="Ваш Email" class="sub-input">
+              <button class="btn-primary" onclick="alert('Спасибо за подписку!')">Подписаться</button>
+          </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer id="footer">
+      <div class="container">
+          <div class="footer-grid">
+              <div class="footer-col">
+                  <h4>NG STORE</h4>
+                  <p style="opacity:0.7; line-height:1.6; margin-bottom:20px;">
+                      Лучший магазин экипировки и городской одежды. Мы меняем атмосферу вашего стиля.
+                  </p>
+                  <div style="font-size:24px; letter-spacing:10px;">
+                      <a onclick="alert('Переход в Instagram...')">📷</a> 
+                      <a onclick="alert('Переход в Twitter...')">🐦</a> 
+                      <a onclick="alert('Переход в Facebook...')">📘</a>
+                  </div>
+              </div>
+              <div class="footer-col">
+                  <h4>Категории</h4>
+                  <ul>
+                      <li><a href="#collection" onclick="filterProducts('men')">Мужчинам</a></li>
+                      <li><a href="#collection" onclick="filterProducts('women')">Женщинам</a></li>
+                      <li><a href="#collection" onclick="filterProducts('accessories')">Аксессуары</a></li>
+                      <li><a href="#collection" onclick="filterProducts('all')">Показать всё</a></li>
+                  </ul>
+              </div>
+              <div class="footer-col">
+                  <h4>Помощь</h4>
+                  <ul>
+                      <li><a href="#" onclick="openInfoModal('delivery')">Доставка и оплата</a></li>
+                      <li><a href="#" onclick="openInfoModal('return')">Возврат товара</a></li>
+                      <li><a href="#" onclick="openInfoModal('sizes')">Таблица размеров</a></li>
+                      <li><a href="#" onclick="openInfoModal('faq')">FAQ</a></li>
+                  </ul>
+              </div>
+              <div class="footer-col">
+                  <h4>Контакты</h4>
+                  <ul>
+                      <li>📍 <a href="https://maps.google.com" target="_blank">ул. Абая, 150, Алматы</a></li>
+                      <li>📞 <a href="tel:+77771234567">+7 (777) 123-45-67</a></li>
+                      <li>✉️ <a href="mailto:hello@ngstore.kz">hello@ngstore.kz</a></li>
+                      <li>🕒 Ежедневно 10:00 - 22:00</li>
+                  </ul>
+              </div>
+          </div>
+          <div class="copyright">
+              © 2023 NG Store. Все права защищены. Дизайн атмосферы.
+          </div>
+      </div>
+  </footer>
+
+  <div class="modal-backdrop" id="product-modal">
+    <div class="product-modal">
+      <button class="pm-close" onclick="closeProductModal()">✕</button>
+      <img src="" alt="" class="pm-img" id="pm-img">
+      <div class="pm-info">
+        <div class="pm-title" id="pm-title">Название</div>
+        <div class="pm-price" id="pm-price">0 ₸</div>
+        <p class="pm-desc" id="pm-desc">Описание...</p>
+        <button class="btn-primary" id="pm-add-btn">Добавить в корзину</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="info-modal">
+      <div class="info-modal-content">
+          <button class="pm-close" onclick="closeInfoModal()">✕</button>
+          <h2 id="info-title">Заголовок</h2>
+          <div id="info-body">Текст...</div>
+      </div>
+  </div>
+
+  <div class="overlay-cart" id="overlay-cart" onclick="toggleCart()"></div>
+  <div class="cart-sidebar" id="cart-sidebar">
+    <div class="cart-header">
+      <h3 style="font-family:'Poppins', sans-serif;">Твоя корзина</h3>
+      <button onclick="toggleCart()" style="background:none;border:none;font-size:24px;cursor:pointer;color:inherit;">✕</button>
+    </div>
+    <div class="cart-body" id="cart-body">
+      <div style="text-align:center; opacity:0.6; margin-top:50px">Корзина пуста</div>
+    </div>
+    <div class="cart-footer">
+      <div style="display:flex; justify-content:space-between; margin-bottom:20px; font-weight:700; font-size:20px;">
+        <span>Итого:</span>
+        <span id="cart-total" style="color:var(--accent-color)">0 ₸</span>
+      </div>
+      <button class="btn-primary" onclick="alert('Спасибо за заказ! Менеджер свяжется с вами.')">Оформить заказ</button>
+    </div>
+  </div>
+
+  <script>
+    // --- ДАННЫЕ ТОВАРОВ + КАТЕГОРИИ ---
+    // Добавлено поле type: 'men', 'women', 'accessories'
+    const products = [
+      { id: 1, type: 'men', title: 'Куртка "Expedition"', price: 45000, desc: 'Идеальная куртка для покорения вершин. Мембранная ткань защищает от ветра и дождя.', img: 'https://imgcdn.befree.ru/rest/V1/images/1024/product/images/BF2512601003/BF2512601003_60_11.jpg' },
+      { id: 2, type: 'women', title: 'Худи "Urban Fog"', price: 18500, desc: 'Мягкое оверсайз худи для комфортных прогулок по ночному городу. 100% хлопок.', img: 'https://images.unsplash.com/photo-1556906781-9a412961c28c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' },
+      { id: 3, type: 'accessories', title: 'Рюкзак "Nomad"', price: 22000, desc: 'Вместительный рюкзак с отделением для ноутбука. Твой спутник в путешествиях.', img: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' },
+      { id: 4, type: 'men', title: 'Кроссовки "Street Run"', price: 32900, desc: 'Легкость и амортизация в каждом шаге. Современный дизайн.', img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' },
+      { id: 5, type: 'accessories', title: 'Очки "Sun Shield"', price: 12000, desc: 'Поляризационные линзы с максимальной защитой UV400.', img: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' },
+      { id: 6, type: 'men', title: 'Ботинки "Timber Trail"', price: 54000, desc: 'Надежные ботинки из натуральной кожи. Готовы к любой грязи и снегу.', img: 'https://images.unsplash.com/photo-1520639888713-7851133b1ed0?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' },
+      { id: 7, type: 'accessories', title: 'Часы "Chronos"', price: 85000, desc: 'Минималистичный дизайн, сапфировое стекло, японский механизм.', img: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' },
+      { id: 8, type: 'women', title: 'Шляпа "Boho Style"', price: 9500, desc: 'Широкополая шляпа из натурального фетра.', img: 'https://images.unsplash.com/photo-1514327605112-b887c0e61c0a?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80' },
+    ];
+
+    // --- ДАННЫЕ ДЛЯ ИНФО-МОДАЛКИ ---
+    const infoData = {
+        delivery: {
+            title: "Доставка и оплата",
+            text: "<p>Мы осуществляем доставку по всему Казахстану и СНГ.</p><ul><li>Курьером по Алматы: 1-2 дня (1000 ₸)</li><li>Почтой по РК: 3-5 дней (1500 ₸)</li><li>Экспресс доставка: 1 день (от 3000 ₸)</li></ul><p>Оплата производится картой на сайте или наличными при получении.</p>"
+        },
+        return: {
+            title: "Возврат товара",
+            text: "<p>Если товар вам не подошел, вы можете вернуть его в течение 14 дней с момента покупки.</p><p>Товар должен сохранить товарный вид, бирки и упаковку. Возврат средств осуществляется на карту в течение 3 рабочих дней после получения товара складом.</p>"
+        },
+        sizes: {
+            title: "Таблица размеров",
+            text: "<p><b>Одежда (Верх):</b></p><ul><li>S: Рост 160-170, Грудь 86-90</li><li>M: Рост 170-180, Грудь 94-98</li><li>L: Рост 180-190, Грудь 102-106</li></ul><p><b>Обувь:</b></p><ul><li>41: 26.5 см</li><li>42: 27.5 см</li><li>43: 28.5 см</li></ul>"
+        },
+        faq: {
+            title: "Частые вопросы (FAQ)",
+            text: "<p><b>Оригинал ли это?</b><br>Да, мы работаем напрямую с производителями.</p><p><b>Как отследить заказ?</b><br>После отправки мы вышлем трек-номер на вашу почту.</p><p><b>Есть ли скидки?</b><br>Да, подпишитесь на рассылку чтобы получить промокод.</p>"
+        }
+    };
+
+    let cart = []; 
+    let currentFilter = 'all';
+
+    // --- ФУНКЦИЯ ФИЛЬТРАЦИИ (Для кнопок в футере) ---
+    function filterProducts(category) {
+        currentFilter = category;
+        const grid = document.getElementById('product-grid');
+        const title = document.getElementById('catalog-title');
+        
+        grid.innerHTML = '';
+        
+        let filtered = products;
+        let titleText = "Все товары";
+
+        if(category !== 'all') {
+            filtered = products.filter(p => p.type === category);
+            if(category === 'men') titleText = "Мужская коллекция";
+            if(category === 'women') titleText = "Женская коллекция";
+            if(category === 'accessories') titleText = "Аксессуары";
+        }
+
+        title.innerText = titleText;
+        
+        if(filtered.length === 0) {
+             grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; font-size:1.2rem; opacity:0.7">В этой категории пока пусто...</div>';
+             return;
+        }
+
+        filtered.forEach(product => {
+            const el = document.createElement('div');
+            el.className = 'card glass-panel';
+            el.onclick = () => openProductModal(product.id);
+            el.innerHTML = `
+              <div class="card-overlay">Подробнее</div>
+              <img src="${product.img}" alt="${product.title}">
+              <div class="card-info">
+                  <div class="card-title">${product.title}</div>
+                  <div class="card-price">${product.price.toLocaleString()} ₸</div>
+              </div>
+            `;
+            grid.appendChild(el);
+        });
+    }
+
+    // --- ЛОГИКА ИНФО-МОДАЛКИ ---
+    function openInfoModal(key) {
+        const data = infoData[key];
+        if(!data) return;
+
+        document.getElementById('info-title').innerText = data.title;
+        document.getElementById('info-body').innerHTML = data.text;
+        document.getElementById('info-modal').classList.add('open');
+    }
+
+    function closeInfoModal() {
+        document.getElementById('info-modal').classList.remove('open');
+    }
+
+    // --- СТАНДАРТНАЯ ЛОГИКА (Корзина, Темы и т.д.) ---
+    
+    // Корзина
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const existing = cart.find(i => i.id === id);
+      if(existing) existing.qty++;
+      else cart.push({...product, qty: 1});
+      updateCartUI();
+      closeProductModal();
+      toggleCart(); 
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(i => i.id !== id);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const badge = document.getElementById('cart-badge');
+      const body = document.getElementById('cart-body');
+      const totalEl = document.getElementById('cart-total');
+      
+      const count = cart.reduce((acc, item) => acc + item.qty, 0);
+      badge.innerText = count;
+      badge.classList.toggle('show', count > 0);
+
+      if(cart.length === 0) {
+        body.innerHTML = '<div style="text-align:center; opacity:0.6; margin-top:50px">Корзина пуста<br>😔</div>';
+        totalEl.innerText = '0 ₸';
+        return;
+      }
+
+      body.innerHTML = '';
+      let totalPrice = 0;
+      cart.forEach(item => {
+        totalPrice += item.price * item.qty;
+        body.innerHTML += `
+          <div class="cart-item">
+            <img src="${item.img}">
+            <div class="cart-item-info">
+              <div class="cart-item-title">${item.title}</div>
+              <div class="cart-item-price">${item.qty} x ${item.price.toLocaleString()} ₸</div>
+              <div class="cart-remove" onclick="removeFromCart(${item.id})">Удалить</div>
+            </div>
+          </div>
+        `;
+      });
+      totalEl.innerText = totalPrice.toLocaleString() + ' ₸';
+    }
+
+    function toggleCart() {
+      document.getElementById('cart-sidebar').classList.toggle('open');
+      document.getElementById('overlay-cart').classList.toggle('open');
+    }
+
+    // Product Modal
+    const modalBackdrop = document.getElementById('product-modal');
+    function openProductModal(id) {
+      const p = products.find(x => x.id === id);
+      if(!p) return;
+      document.getElementById('pm-img').src = p.img;
+      document.getElementById('pm-title').innerText = p.title;
+      document.getElementById('pm-price').innerText = p.price.toLocaleString() + ' ₸';
+      document.getElementById('pm-desc').innerText = p.desc;
+      document.getElementById('pm-add-btn').onclick = () => addToCart(p.id);
+      modalBackdrop.classList.add('open');
+    }
+    function closeProductModal() { modalBackdrop.classList.remove('open'); }
+    
+    // Закрытие по фону
+    modalBackdrop.onclick = (e) => { if(e.target === modalBackdrop) closeProductModal(); }
+    document.getElementById('info-modal').onclick = (e) => { if(e.target === document.getElementById('info-modal')) closeInfoModal(); }
+
+    // Themes
+    let currentTheme = 'theme-default';
+    let isNightMode = false;
+    function updateBodyClasses() {
+        document.body.className = '';
+        document.body.classList.add(currentTheme);
+        if (isNightMode) document.body.classList.add('is-night');
+    }
+    function setLocation(themeName, btnElement) {
+        currentTheme = themeName;
+        updateBodyClasses();
+        document.querySelectorAll('#location-buttons .theme-btn').forEach(b => b.classList.remove('active-location'));
+        btnElement.classList.add('active-location');
+    }
+    function setTime(timeMode, btnElement) {
+        isNightMode = (timeMode === 'night');
+        updateBodyClasses();
+        document.querySelectorAll('#time-buttons .theme-btn').forEach(b => b.classList.remove('active-time'));
+        btnElement.classList.add('active-time');
+    }
+
+    // Init
+    filterProducts('all'); // Запускаем рендер всех товаров
+    updateCartUI();
+  </script>
+</body>
+</html>
